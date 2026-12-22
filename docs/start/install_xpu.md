@@ -161,6 +161,23 @@ attaches to a Ray cluster started earlier with `ray start`, also export it in th
 shell that starts the cluster, because the workers take their environment from
 it.
 
+## Profiling
+
+The `torch` and `torch_memory` tools from the [profiler guide](../perf/profiler.md)
+run on Intel GPU. In `tool_config.torch.contents`, use `xpu` where the guide uses
+`cuda`, or leave `contents` empty to record the active device. With `cuda` on
+Intel GPU the actor trace holds CPU events only. Rollout traces need no change,
+since vLLM-Omni records XPU activity by default. For the SD3.5 launcher:
+
+```bash
+bash examples/flowgrpo_trainer/sd35/profile_sd35_medium_ocr_lora_v1.sh \
+    'actor_rollout_ref.actor.profiler.tool_config.torch.contents=[cpu,xpu]' \
+    'actor_rollout_ref.rollout.profiler.tool_config.torch.contents=[cpu,xpu]'
+```
+
+`torch_memory` writes allocator snapshots at the selected steps. The automatic
+OOM snapshot is CUDA/NPU only.
+
 ## Current status
 
 Validated with the tiny-random GPU smoke tests on Arc Pro B60 and B70: FlowGRPO
